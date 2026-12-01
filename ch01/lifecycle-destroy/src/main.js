@@ -29,7 +29,7 @@ function mountGame() {
   // [임시 주석처리] dodgeGame.js의 mount()가 아직 객체를 return하지 않아
   // currentGame이 undefined → "Cannot read properties of undefined (reading 'setInputEnabled')" 에러 발생.
   // mount()가 { destroy, setInputEnabled }를 반환하도록 구현한 뒤 주석을 해제할 것.
-  // currentGame.setInputEnabled(!inputLocked);
+  currentGame.setInputEnabled(!inputLocked);
 }
 
 mountBtn.addEventListener("click", mountGame);

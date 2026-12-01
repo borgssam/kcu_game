@@ -47,7 +47,7 @@ export function mount(container, options = {} ){
   };
 
   const pressedKeys = new Set();
-  let rafld = 0; // rafld = requestAnimationFrame을 받고, 나중에  cancelAnimationFrame(rafId)을 호출하기 위한 변수
+  let rafId = 0; // rafId = requestAnimationFrame을 받고, 나중에  cancelAnimationFrame(rafId)을 호출하기 위한 변수
   let lastTime = 0; // 마지막으로 requestAnimationFrame이 호출된 시간=> 다른 화면이동시 일시정지효과
   let isDestroyed = false; //객체파과여부를 표시
 
@@ -61,9 +61,9 @@ export function mount(container, options = {} ){
     state.balls = [];
     state.spawnTimer = 0;
     startBtn.textContent = "일시정지 (p)";
-   }
+  }
 
-   function togglePause() {
+  function togglePause() {
     if(state.phase === "playing") {
 
       state.phase = "paused";
@@ -73,21 +73,21 @@ export function mount(container, options = {} ){
       state.phase = "playing";
       startBtn.textContent = "일시정지 (P)";
     }
-   }
+  }
 
 
    //3.이벤트 연결
-   function onStartClick(){
+  function onStartClick(){
     if( state.phase === "idle" || state.phase === "ended") {
       startGame();
     } else {
       togglePause();
     }    
-   }
-   startBtn.addEventListener("click", onStartClick);
+  }
+  startBtn.addEventListener("click", onStartClick);
 
    //키보드처리
-   function onKeyDown(event){
+  function onKeyDown(event){
     //pressedKeys에 입력된 키값 누적하기
     if(!state.inputEnabled) {
       //키 입력이 불가상태이면
@@ -115,12 +115,12 @@ export function mount(container, options = {} ){
 
   window.addEventListener("keydown", onKeyDown);
 
-  function onKeyup(event){
+  function onKeyUp(event){
     //pressedKeys에 입력된 키값 제거하기
     pressedKeys.delete(event.key.toLowerCase());
   }
 
-  window.addEventListener("keyup", onKeyup);
+  window.addEventListener("keyup", onKeyUp);
 
 
   // mount() 안, canvas 만든 곳 근처에 한 번만 생성
@@ -140,13 +140,67 @@ export function mount(container, options = {} ){
       state.player.x = state.player.x + state.player.speed * dt;
     }
 
+    if(state.player.x <0) { state.player.x =0;}
+    if(state.player.x + state.player.w > WIDTH) { 
+      state.player.x = WIDTH - state.player.w;
+    }
+
+    //0.6초마다 빨간공을 생성 추가
+    state.spawnTimer = state.spawnTimer + dt;
+    if( state.spawnTimer >= 0.6) {
+      state.spawnTimer = 0;
+      state.balls.push(
+        {
+          x: Math.random() * (WIDTH - 40) + 20,
+          y:-12,
+          radius:12,
+          speed: 140 + Math.random() * 90,
+        }
+      );
+    }
+
+    //공이 이동, 플레이어 충돌, 바닥에 떨어짐
+    const nextBalls = [];
+    for(const ball of state.balls) {
+      //공이 이동
+      ball.y = ball.y + ball.speed * dt
+
+      //충돌테스트
+      //공이 플레이어의 좌우 폭 안에있으면
+      const hitX =  ball.x + ball.radius> state.player.x &&
+      state.player.x + state.player.w > ball.x -ball.radius; 
+
+      const hitY =  ball.y + ball.radius> state.player.y &&
+      state.player.y + state.player.h > ball.y -ball.radius; 
+
+      if(hitX && hitY) {
+        //충돌
+        state.phase = "ended";
+        startBtn.textContent = "다시시작 (Space)";
+      }
+
+      //공이 바닥에 떨어지면처리
+      //아직 남아있는 공(화면에 보이는공)
+      if(ball.y - ball.radius < HEIGHT) {
+        nextBalls.push(ball);
+      }
+
+    }
+    state.balls = nextBalls; //남은공만 상태에 갱신
+
   }
 
   //갱신된 데이터로 화면표시
   function render() {
     //게임중 상태를 문자료 표시
+    let bx = 0;
+    let by = 0;
+    if(state.balls.length>0) {
+      bx=state.balls[0].x;
+      by=state.balls[0].y;
+    }
 
-    info.textContent = `playerX: ${state.player.x.toFixed(1)}, 상태: ${state.phase} / 점수: ${state.score.toFixed(2)}`;
+    info.textContent = `bx/by: ${bx.toFixed(1)}/${by.toFixed(1)}, 상태: ${state.phase} / 점수: ${state.score.toFixed(2)}`;
 
     ctx.fillStyle = "#f8fafc";
     ctx.fillRect(0, 0, WIDTH,HEIGHT);
@@ -154,6 +208,29 @@ export function mount(container, options = {} ){
     //player 그리기
     ctx.fillStyle = state.inputEnabled? "#2563eb": "#94a3b8";
     ctx.fillRect(state.player.x, state.player.y, state.player.w, state.player.h);
+
+    //공그리기
+    ctx.fillStyle = "#ef4444"
+    for(const ball of state.balls) {
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    //상태랑 점수표시
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "bold 15px Malgun Gothic, sans-serif";
+    ctx.fillText(`상태: ${state.phase} | 점수: ${Math.floor(state.score)}`, 14, 24);
+
+
+    if (state.phase === "idle") {
+      ctx.fillText("시작 버튼 또는 Space를 눌러 공을 피하세요!", 125, HEIGHT / 2);
+    } else if (state.phase === "paused") {
+      ctx.fillText("일시정지 중 (P 키로 계속)", 190, HEIGHT / 2);
+    } else if (state.phase === "ended") {
+      ctx.fillStyle = "#dc2626";
+      ctx.fillText(`게임 오버! 최종 점수: ${Math.floor(state.score)}`, 170, HEIGHT / 2);
+    }
 
 
   }
@@ -169,10 +246,44 @@ export function mount(container, options = {} ){
     render();
     //게임루프 재귀호출
 
-    rafld = requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   }
 
-  rafld = requestAnimationFrame(loop);
+  activeLoopCount = activeLoopCount + 1;
+  if(options.onLoopChange) {
+    options.onLoopChange(activeLoopCount);
+  }
+
+  rafId = requestAnimationFrame(loop);
+  
+  return {
+    setInputEnabled(enabled) {
+      state.inputEnabled = enabled;
+      if(!enabled) {
+        pressedKeys.clear();
+      }
+
+    },
+    destroy() {
+      if(isDestroyed) {return;}
+      isDestroyed = true;
+
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      startBtn.removeEventListener("click", onStartClick);
+      pressedKeys.clear();
+      container.innerHTML= "";
+      activeLoopCount = activeLoopCount -  1;
+      if(options.onLoopChange){
+        options.onLoopChange(activeLoopCount);
+      }
+
+    },
+
+
+
+  }
 
 
 
