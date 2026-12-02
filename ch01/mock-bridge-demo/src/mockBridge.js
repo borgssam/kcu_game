@@ -16,18 +16,33 @@ export function createMockBridge(roomId, playerId, callbacks = {}) {
       return;
     }
     if(packet.kind === "action"){
+      for(const handler of actionHandlers) {
+        handler(packet.type, packet.payload, packet.senderId);
+      }
 
     } else if( packet.kind === "stream") {
       for (const  hander of streamHandlers) {
         hander(packet.type, packet.payload, packet.senderId); 
+      }
+    } else if( packet.kind === "log") {
+      if(callbacks.onLog) {
+        callbacks.onLog(packet.text, packet.level);
       }
     }
 
   };
 
   return {
-    sendAction(type,payload) {},
-    onAction(handler) {},
+    sendAction(type,payload) {
+      channel.postMessage(
+        {kind:"action", senderId: playerId, type, payload}
+      );
+    },
+    onAction(handler) {
+      actionHandlers.add(handler);
+      return () => actionHandlers.delete(handler);
+
+    },
     sendStream(type, payload) {
       channel.postMessage({kind:"stream", senderId:playerId, type, payload});
     },
@@ -35,8 +50,18 @@ export function createMockBridge(roomId, playerId, callbacks = {}) {
       streamHandlers.add(handler);
       return() =>streamHandlers.delete(handler);
     },
-    emitLog(text, level = "info") {},
-    reportResult(result){},
+    emitLog(text, level = "info") {
+      if(callbacks.onLog) {
+        callbacks.onLog(text, level);
+      }
+      channel.postMessage({ kind: "log", senderId: playerId, text, level });
+    },
+    reportResult(result){
+      if(callbacks.onResult) {
+        callbacks.onResult(result);
+      }
+
+    },
     close(){},
   };
 
