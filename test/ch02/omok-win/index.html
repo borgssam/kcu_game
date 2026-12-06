@@ -1,0 +1,28 @@
+<!-- index.html -->
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2.5 오목 5목 승패 판정</title>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>2.5 오목 5목 승패 판정</h1>
+      <div class="bar">
+        <span id="turnText" class="turn">현재 차례: 흑돌 (0수)</span>
+        <div class="actions">
+          <label class="opt">
+            <input id="exactFiveChk" type="checkbox" />
+            6목(장목) 제외
+          </label>
+          <button id="demoFourBtn" type="button">4목 직전 세팅</button>
+          <button id="resetBtn" type="button">다시 시작</button>
+        </div>
+      </div>
+      <canvas id="omokCanvas"></canvas>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
+
