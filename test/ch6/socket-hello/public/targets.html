@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>보내는 대상비교</title>
+</head>
+<body>
+  <h1>보내는 대상비교</h1>
+  <p>
+    <button id="room1Btn">room-1입장</button>
+    <button id="room2Btn">room-2입장</button>
+  </p>
+  <p>
+    <button data-event="send:me">나에게만</button>
+    <button data-event="send:all">모두에게</button>
+    <button data-event="send:room">방 전원에게</button>
+    <button data-event="send:others">나 빼고 방에</button>
+  </p>
+  <ul id="log"></ul>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const log = document.getElementById("log");
+
+    socket.on("note",
+      (text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        log.appendChild(li);
+      }
+
+    );
+
+
+    document.getElementById("room1Btn").addEventListener("click", () => {
+      socket.emit("room:join", "room-1");
+    });
+    document.getElementById("room2Btn").addEventListener("click", () => {
+      socket.emit("room:join", "room-2");
+    });
+
+    // 버튼의 data-event 값(send:me 등)을 이벤트 이름으로 보낸다
+    for (const btn of document.querySelectorAll("[data-event]")) {
+      btn.addEventListener("click", () => {
+        socket.emit(btn.dataset.event);
+      });
+    }
+
+
+
+  </script>
+  
+</body>
+</html>
