@@ -142,6 +142,19 @@ export function renderOmok(ctx, state) {
 
   }
 
+  //승부가 결정나면
+  if( state.winner !== EMPTY) {
+    ctx.strokeStyle = "#0000ff";
+    ctx.lineWidth = 4;
+    for(const cell of state.winLine) {
+      const x = PADDING + cell.col * CELL_SIZE;
+      const y = PADDING + cell.row * CELL_SIZE;
+      ctx.beginPath();
+      ctx.arc(x, y, CELL_SIZE * 0.48, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
 
   //hover
   if (state.hover && state.board[state.hover.row][state.hover.col] === EMPTY) {

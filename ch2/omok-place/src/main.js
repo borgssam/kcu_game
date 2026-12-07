@@ -6,8 +6,10 @@ import {
   placeStone,
   undoMove,
   getStoneName,
+  EMPTY,
 } from "./board.js";
 import { setupHiDpiCanvas, renderOmok } from "./renderer.js";
+import { checkWin } from "./rules.js";
 
 
 //객체 연결하기
@@ -48,11 +50,19 @@ resetBtn.addEventListener("click",
 //이벤트처리: 마우스착수
 canvas.addEventListener("click",
   (event)=>{
+    if(state.winner !== EMPTY)  return;
     const p = getCanvasPoint(event);
     const pos = pixelToIntersection(p.x, p.y);
     if(!pos) return;
-
+    const oldTurn = state.turn;
     if(placeStone(state, pos.row, pos.col)) {
+      let winState =checkWin(state.board, pos.row, pos.col,oldTurn) ;
+      if(winState.won === true) {
+        //승리했다면
+        state.winner = oldTurn;
+        state.winLine = winState.line;
+
+      }
       render();
     }
 
