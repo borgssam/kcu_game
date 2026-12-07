@@ -22,7 +22,7 @@ export function setupHIDpiCanvas(canvas) {
 }
 
 //오목판 배경그리기
-export function drawBoardBackground(ctx) {
+export function drawBoardBackground(ctx, hoverPoint) {
   //배경색그리기
   ctx.fillStyle = "#e6be7a";
   ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
@@ -75,9 +75,21 @@ export function drawBoardBackground(ctx) {
     const pos = PADDING + i* CELL_SIZE;
     ctx.fillText(COL_LABELS[i], pos, 20);
     ctx.fillText(String(i+1), 18, pos);
+  }
 
+  if(hoverPoint) {
+    //오목좌표계 -> 캔버스좌표게
+    const x = PADDING + hoverPoint.col * CELL_SIZE;
+    const y = PADDING + hoverPoint.row * CELL_SIZE;
+
+    ctx.fillStyle = "rgba(15,23,42,0.35)";
+    ctx.beginPath();
+    ctx.arc(x,y,CELL_SIZE* 0.43, 0, Math.PI*2);
+    ctx.fill();
 
   }
+
+
 
 }
 

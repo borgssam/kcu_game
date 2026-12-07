@@ -22,3 +22,12 @@ export const STAR_POINTS = [
   [11,3],  //하단 왼쪽
   [11,11], //하단 오른쪽
 ];
+
+//캔버스 좌표를 오목좌표계
+export function pixelToIntersection(x,y) {
+  const col = Math.round((x-PADDING)/CELL_SIZE);
+  const row = Math.round((y-PADDING)/CELL_SIZE);
+//예외처리
+  return {row, col};
+
+}
