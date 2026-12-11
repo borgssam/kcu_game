@@ -13,7 +13,7 @@ finishOmok({emitLog:(text,level = "info") => harnessList.push(`[${level}] ${text
 console.log("하네스목록", harnessList.join("/"));
 
 const socket = createFakeSocket();
-        //   createSocketBridge
+//             createSocketBridge
 finishOmok(createSocketBridge(socket,"room-1", "p1"));
 for(const {event, data} of socket.emitted) {
   console.log("서버로:", event, JSON.stringify(data));
